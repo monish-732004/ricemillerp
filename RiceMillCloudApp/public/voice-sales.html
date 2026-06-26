@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Voice Sales Entry Trial - Rice Mill App</title>
+<style>
+  :root{
+    --blue:#0b5ed7;
+    --blue-dark:#084298;
+    --bg:#f3f7ff;
+    --card:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --danger:#dc2626;
+    --success:#16a34a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .app{
+    max-width:980px;
+    margin:auto;
+    padding:16px;
+  }
+  .header{
+    background:linear-gradient(135deg,var(--blue),var(--blue-dark));
+    color:white;
+    padding:18px;
+    border-radius:18px;
+    box-shadow:0 8px 22px rgba(0,0,0,.15);
+    margin-bottom:16px;
+  }
+  .header h1{
+    margin:0 0 6px;
+    font-size:24px;
+  }
+  .header p{
+    margin:0;
+    opacity:.95;
+  }
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.08);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  label{
+    display:block;
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:6px;
+  }
+  input, textarea, select{
+    width:100%;
+    padding:12px;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    font-size:16px;
+    outline:none;
+  }
+  textarea{
+    min-height:90px;
+    resize:vertical;
+  }
+  input:focus, textarea:focus, select:focus{
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(11,94,215,.12);
+  }
+  .buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+  button{
+    border:0;
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .primary{background:var(--blue);color:white}
+  .secondary{background:#e5e7eb;color:#111827}
+  .danger{background:var(--danger);color:white}
+  .success{background:var(--success);color:white}
+  .hint{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .status{
+    margin-top:10px;
+    padding:10px;
+    border-radius:12px;
+    background:#eef2ff;
+    color:#3730a3;
+    font-weight:700;
+  }
+  .totalBox{
+    background:#ecfdf5;
+    border:1px solid #bbf7d0;
+    padding:12px;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:800;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+  }
+  th,td{
+    border-bottom:1px solid #e5e7eb;
+    padding:10px;
+    text-align:left;
+    font-size:14px;
+  }
+  th{background:#f9fafb}
+  .sample{
+    background:#fff7ed;
+    border-left:5px solid #f97316;
+    padding:12px;
+    border-radius:12px;
+    line-height:1.5;
+  }
+  @media(max-width:768px){
+    .app{padding:10px}
+    .header h1{font-size:20px}
+    .grid{grid-template-columns:1fr}
+    .buttons{flex-direction:column}
+    button{width:100%;padding:14px}
+    table{display:block;overflow-x:auto;white-space:nowrap}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🎤 AI Voice Sales Entry Trial</h1>
+    <p>Sri Kannika Parameswari Modern Rice Mill</p>
+  </div>
+
+  <div class="card">
+    <h2>How to speak</h2>
+    <div class="sample">
+      Example: <b>Kumar Traders 100 bags RNR rate 1500 lorry TN15AB1234 due 15 days</b><br>
+      Tamil/Thanglish trial: <b>Kumar Traders RNR 100 bag rate 1500 lorry TN15AB1234 due 15 days</b>
+    </div>
+    <p class="hint">
+      Note: This trial uses browser voice recognition. It works best in Chrome. After voice capture, please verify fields before saving.
+    </p>
+  </div>
+
+  <div class="card">
+    <label>Voice / Text Input</label>
+    <textarea id="voiceText" placeholder="Your spoken sales entry will appear here..."></textarea>
+    <div class="buttons">
+      <button class="primary" onclick="startVoice()">🎤 Start Voice</button>
+      <button class="danger" onclick="stopVoice()">⏹ Stop</button>
+      <button class="secondary" onclick="parseText()">Auto Fill Form</button>
+      <button class="secondary" onclick="clearAll()">Clear</button>
+    </div>
+    <div id="status" class="status">Ready for voice entry</div>
+  </div>
+
+  <div class="card">
+    <h2>Sales Draft Form</h2>
+    <div class="grid">
+      <div>
+        <label>Party Name</label>
+        <input id="party" placeholder="Kumar Traders">
+      </div>
+      <div>
+        <label>Variety / Item</label>
+        <select id="variety">
+          <option value="">Select</option>
+          <option>RNR Rice</option>
+          <option>BPT Rice</option>
+          <option>CO 55 Rice</option>
+          <option>White Ponni Rice</option>
+          <option>Broken Rice</option>
+        </select>
+      </div>
+      <div>
+        <label>No. of Bags</label>
+        <input id="bags" type="number" placeholder="100" oninput="calculateTotal()">
+      </div>
+      <div>
+        <label>Rate per Bag</label>
+        <input id="rate" type="number" placeholder="1500" oninput="calculateTotal()">
+      </div>
+      <div>
+        <label>Lorry No</label>
+        <input id="lorry" placeholder="TN15AB1234">
+      </div>
+      <div>
+        <label>Due Days</label>
+        <input id="dueDays" type="number" placeholder="15">
+      </div>
+      <div>
+        <label>Customer Phone / WhatsApp</label>
+        <input id="phone" placeholder="Optional">
+      </div>
+      <div>
+        <label>Sales Date</label>
+        <input id="salesDate" type="date">
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="success" onclick="saveDraft()">✅ Save Sales Draft</button>
+      <button class="primary" onclick="copyWhatsAppMessage()">📋 Copy WhatsApp Message</button>
+    </div>
+
+    <p class="totalBox">Total Amount: ₹<span id="total">0</span></p>
+  </div>
+
+  <div class="card">
+    <h2>Saved Drafts</h2>
+    <p class="hint">This trial saves data in this browser using localStorage. Later we can connect it to Firebase.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Party</th>
+          <th>Item</th>
+          <th>Bags</th>
+          <th>Rate</th>
+          <th>Total</th>
+          <th>Lorry</th>
+        </tr>
+      </thead>
+      <tbody id="draftTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let recognition = null;
+
+document.getElementById("salesDate").valueAsDate = new Date();
+
+function setStatus(msg){
+  document.getElementById("status").innerText = msg;
+}
+
+function startVoice(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    setStatus("Voice recognition not supported. Please use Chrome browser.");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = function(){
+    setStatus("Listening... Speak sales details now.");
+  };
+
+  recognition.onresult = function(event){
+    const text = event.results[0][0].transcript;
+    document.getElementById("voiceText").value = text;
+    setStatus("Voice captured. Auto filling form...");
+    parseText();
+  };
+
+  recognition.onerror = function(event){
+    setStatus("Voice error: " + event.error);
+  };
+
+  recognition.onend = function(){
+    setStatus("Voice stopped. Verify details before saving.");
+  };
+
+  recognition.start();
+}
+
+function stopVoice(){
+  if(recognition){
+    recognition.stop();
+    setStatus("Stopped.");
+  }
+}
+
+function parseText(){
+  const text = document.getElementById("voiceText").value.trim();
+  const lower = text.toLowerCase();
+
+  if(!text){
+    setStatus("Please speak or type sales details first.");
+    return;
+  }
+
+  // Bags
+  const bagMatch = lower.match(/(\d+)\s*(bags|bag|pcs|pieces)/);
+  if(bagMatch) document.getElementById("bags").value = bagMatch[1];
+
+  // Rate
+  const rateMatch = lower.match(/rate\s*(?:rs|₹)?\s*(\d+)/) || lower.match(/rs\s*(\d+)/);
+  if(rateMatch) document.getElementById("rate").value = rateMatch[1];
+
+  // Due days
+  const dueMatch = lower.match(/due\s*(\d+)\s*(days|day)/);
+  if(dueMatch) document.getElementById("dueDays").value = dueMatch[1];
+
+  // Lorry number - basic Indian lorry pattern
+  const lorryMatch = text.match(/\b[A-Z]{2}\s*\d{1,2}\s*[A-Z]{1,2}\s*\d{3,4}\b/i);
+  if(lorryMatch) document.getElementById("lorry").value = lorryMatch[0].replace(/\s+/g,"").toUpperCase();
+
+  // Variety
+  if(lower.includes("rnr")) document.getElementById("variety").value = "RNR Rice";
+  else if(lower.includes("bpt")) document.getElementById("variety").value = "BPT Rice";
+  else if(lower.includes("co 55") || lower.includes("co55")) document.getElementById("variety").value = "CO 55 Rice";
+  else if(lower.includes("white ponni") || lower.includes("ponni")) document.getElementById("variety").value = "White Ponni Rice";
+  else if(lower.includes("broken")) document.getElementById("variety").value = "Broken Rice";
+
+  // Party name: take text before bags/variety/rate/lorry/due keywords
+  let party = text;
+  party = party.replace(/\b\d+\s*(bags|bag|pcs|pieces)\b/i,"");
+  party = party.replace(/\brate\s*(?:rs|₹)?\s*\d+\b/i,"");
+  party = party.replace(/\bdue\s*\d+\s*(days|day)\b/i,"");
+  party = party.replace(/\blorry\s*[A-Z0-9\s]+\b/i,"");
+  party = party.replace(/\b(RNR|BPT|CO\s*55|White Ponni|Ponni|Broken|Rice)\b/ig,"");
+  party = party.replace(/\s+/g," ").trim();
+
+  if(party.length > 1){
+    document.getElementById("party").value = toTitleCase(party);
+  }
+
+  calculateTotal();
+  setStatus("Form filled. Please verify and save draft.");
+}
+
+function toTitleCase(str){
+  return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function calculateTotal(){
+  const bags = Number(document.getElementById("bags").value || 0);
+  const rate = Number(document.getElementById("rate").value || 0);
+  document.getElementById("total").innerText = (bags * rate).toLocaleString("en-IN");
+}
+
+function saveDraft(){
+  const draft = {
+    date: document.getElementById("salesDate").value,
+    party: document.getElementById("party").value,
+    variety: document.getElementById("variety").value,
+    bags: document.getElementById("bags").value,
+    rate: document.getElementById("rate").value,
+    lorry: document.getElementById("lorry").value,
+    dueDays: document.getElementById("dueDays").value,
+    phone: document.getElementById("phone").value,
+    total: Number(document.getElementById("bags").value || 0) * Number(document.getElementById("rate").value || 0)
+  };
+
+  if(!draft.party || !draft.variety || !draft.bags || !draft.rate){
+    alert("Please fill Party, Variety, Bags and Rate before saving.");
+    return;
+  }
+
+  const drafts = JSON.parse(localStorage.getItem("voiceSalesDrafts") || "[]");
+  drafts.push(draft);
+  localStorage.setItem("voiceSalesDrafts", JSON.stringify(drafts));
+  renderDrafts();
+  alert("Sales draft saved.");
+}
+
+function renderDrafts(){
+  const drafts = JSON.parse(localStorage.getItem("voiceSalesDrafts") || "[]");
+  const tbody = document.getElementById("draftTable");
+  tbody.innerHTML = "";
+
+  drafts.slice().reverse().forEach(d => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${d.date || ""}</td>
+      <td>${d.party || ""}</td>
+      <td>${d.variety || ""}</td>
+      <td>${d.bags || ""}</td>
+      <td>₹${Number(d.rate || 0).toLocaleString("en-IN")}</td>
+      <td>₹${Number(d.total || 0).toLocaleString("en-IN")}</td>
+      <td>${d.lorry || ""}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function copyWhatsAppMessage(){
+  const party = document.getElementById("party").value || "Customer";
+  const variety = document.getElementById("variety").value || "";
+  const bags = document.getElementById("bags").value || "";
+  const rate = document.getElementById("rate").value || "";
+  const total = Number(bags || 0) * Number(rate || 0);
+  const lorry = document.getElementById("lorry").value || "";
+  const msg = `Vanakkam ${party},
+
+Sales draft created from Sri Kannika Parameswari Modern Rice Mill.
+
+Item: ${variety}
+Bags: ${bags}
+Rate: ₹${rate}
+Total: ₹${total.toLocaleString("en-IN")}
+Lorry No: ${lorry}
+
+Please verify. Thank you.`;
+
+  navigator.clipboard.writeText(msg).then(() => {
+    alert("WhatsApp message copied.");
+  }).catch(() => {
+    alert(msg);
+  });
+}
+
+function clearAll(){
+  document.getElementById("voiceText").value = "";
+  document.getElementById("party").value = "";
+  document.getElementById("variety").value = "";
+  document.getElementById("bags").value = "";
+  document.getElementById("rate").value = "";
+  document.getElementById("lorry").value = "";
+  document.getElementById("dueDays").value = "";
+  document.getElementById("phone").value = "";
+  calculateTotal();
+  setStatus("Cleared. Ready.");
+}
+
+renderDrafts();
+calculateTotal();
+</script>
+</body>
+</html>
